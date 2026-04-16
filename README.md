@@ -72,8 +72,53 @@ This is a robust, production-ready scaffolding for a Java Spring Boot e-commerce
 
 ## API Documentation
 The project uses **SpringDoc OpenAPI (Swagger)** for interactive API documentation. When the application is running, you can access the UI at:
-- **Swagger UI**: `http://localhost:8080/swagger-ui.html`
-- **OpenAPI Spec**: `http://localhost:8080/v3/api-docs`
+- **Swagger UI**: `http://localhost/swagger-ui/index.html`
+- **OpenAPI Spec**: `http://localhost/v3/api-docs`
+
+## Quality Control & Testing
+Maintain high code standards using the integrated testing and linting tools.
+
+### Running Tests
+Execute unit and integration tests using Maven:
+```bash
+./mvnw test
+```
+
+### Static Analysis (Linting)
+Check for code style violations and potential bugs:
+```bash
+# Checkstyle (Google Style Guide)
+./mvnw checkstyle:check
+
+# PMD (Bug patterns)
+./mvnw pmd:check
+```
+
+## Environment Configuration
+The application is configured via environment variables in `compose.yaml`.
+
+| Variable | Description | Default (Local) |
+| :--- | :--- | :--- |
+| `SPRING_PROFILES_ACTIVE` | Active Spring profile | `dev` |
+| `SPRING_DATASOURCE_URL` | PostgreSQL JDBC URL | `jdbc:postgresql://db:5432/ecommerce` |
+| `SPRING_DATA_MONGODB_URI` | MongoDB Connection URI | `mongodb://mongo:27017/ecommerce` |
+| `SPRING_DATA_REDIS_HOST` | Redis Hostname | `redis` |
+
+## Troubleshooting
+### Access Denied (403 Forbidden)
+If you encounter a `403 Forbidden` error when accessing the root or Swagger UI, ensure that `SecurityConfig.java` has the required paths in the `permitAll()` list. The current configuration allows:
+- `/`
+- `/api/v1/users/**`
+- `/v3/api-docs/**`
+- `/swagger-ui/**`
+- `/swagger-ui.html`
+
+### Database Connection Issues
+Ensure the containers are fully started and healthy:
+```bash
+docker compose ps
+```
+If the app starts before the database is ready, it may fail. The `depends_on` with `service_healthy` condition in `compose.yaml` mitigates this.
 
 ## Database Design
 The system utilizes a polyglot persistence strategy, combining PostgreSQL for transactional data and MongoDB for the product catalog.
