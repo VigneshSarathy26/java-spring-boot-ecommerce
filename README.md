@@ -2,22 +2,36 @@
 
 This is a robust, production-ready scaffolding for a Java Spring Boot e-commerce application.
 
-## Technology Stack
+## 🛠 Tech Stack
 - **Framework**: Spring Boot 3.3
 - **Database (SQL)**: PostgreSQL (Primary persistence, Flyway migrations)
 - **Database (NoSQL)**: MongoDB (Product catalog, unstructured data)
 - **Caching**: Redis
 - **Reverse Proxy**: Nginx
 - **Containerization**: Docker & Docker Compose
-- **Mapping**: MapStruct
-- **Utils**: Lombok
+- **Quality**: JUnit 5, Mockito, Checkstyle, PMD
 
-## Quality Assurance
-| Stack | Unit Testing | E2E Testing | Linting | Typical Tools |
-| :--- | :--- | :--- | :--- | :--- |
-| **Java / Spring Boot** | JUnit 5, Mockito | Playwright / RestAssured | Checkstyle, PMD | Maven, SonarLint |
+## 🏗 Architecture
+The system utilizes a polyglot persistence strategy, combining PostgreSQL for transactional data and MongoDB for the product catalog.
 
-## Folder Structure
+```mermaid
+erDiagram
+    USER ||--o{ ORDER : places
+    ORDER ||--|{ ORDER_ITEM : contains
+    ORDER_ITEM }|--|| PRODUCT : references
+    
+    subgraph PostgreSQL
+        USER
+        ORDER
+        ORDER_ITEM
+    end
+    
+    subgraph MongoDB
+        PRODUCT
+    end
+```
+
+## 📂 Project Structure
 ```text
 ├── src/
 │   ├── main/
@@ -40,102 +54,64 @@ This is a robust, production-ready scaffolding for a Java Spring Boot e-commerce
 └── nginx.conf                  # Reverse proxy config
 ```
 
-## Getting Started
+## 🚀 Quick Start
 
 ### Prerequisites
 - Docker & Docker Compose
-- Java 21 (optional, for local development)
-- Maven (optional, for local development)
+- Java 21 & Maven (optional)
 
 ### Running the Full Stack
 1. Clone the repository.
-2. Run the following command to start everything (PostgreSQL, MongoDB, Redis, Nginx, and the App):
+2. Start the infrastructure and app:
    ```bash
    docker compose up --build -d
    ```
-3. The API will be available through the Nginx reverse proxy at `http://localhost`.
+3. Access the API via Nginx at `http://localhost`.
 
-### Local Development
-1. Start the infrastructure (databases only):
-   ```bash
-   docker compose up db mongo redis -d
-   ```
-2. Run the application from your IDE or via Maven:
-   ```bash
-   ./mvnw spring-boot:run
-   ```
+## 📥 API Reference
+The project uses **SpringDoc OpenAPI (Swagger)** for interactive documentation.
+- **Swagger UI**: `http://localhost/swagger-ui/index.html`
+- **OpenAPI Spec**: `http://localhost/v3/api-docs`
 
-## API Endpoints (Example)
+### Example Endpoints
 - `POST /api/v1/users`: Create a new user.
 - `GET /api/v1/users/{id}`: Get user by ID.
 - `GET /api/v1/users`: List all users.
 
-## API Documentation
-The project uses **SpringDoc OpenAPI (Swagger)** for interactive API documentation. When the application is running, you can access the UI at:
-- **Swagger UI**: `http://localhost/swagger-ui/index.html`
-- **OpenAPI Spec**: `http://localhost/v3/api-docs`
+## 📊 Observability & Monitoring
+Integrated with **Spring Boot Actuator** and **Micrometer** for health and performance tracking.
+- **Health Check**: `http://localhost/actuator/health`
+- **Metrics (Prometheus)**: `http://localhost/actuator/prometheus`
+- **Info**: `http://localhost/actuator/info`
 
-## Quality Control & Testing
-Maintain high code standards using the integrated testing and linting tools.
-
-### Running Tests
-Execute unit and integration tests using Maven:
+## 🧪 Testing
+Maintain code quality with unit and integration tests.
 ```bash
+# Run unit tests
 ./mvnw test
-```
 
-### Static Analysis (Linting)
-Check for code style violations and potential bugs:
-```bash
-# Checkstyle (Google Style Guide)
+# Run checkstyle
 ./mvnw checkstyle:check
 
-# PMD (Bug patterns)
+# Run PMD
 ./mvnw pmd:check
 ```
 
-## Environment Configuration
-The application is configured via environment variables in `compose.yaml`.
+## ☁️ Supported Cloud Providers
+This project is containerized and Kubernetes-ready, making it highly portable across modern cloud platforms:
+- **AWS**: ECS (Fargate), EKS
+- **Azure**: Azure Kubernetes Service (AKS), Container Apps
+- **GCP**: Google Kubernetes Engine (GKE), Cloud Run
+- **On-Premise**: Any Docker-compatible runtime
 
-| Variable | Description | Default (Local) |
-| :--- | :--- | :--- |
-| `SPRING_PROFILES_ACTIVE` | Active Spring profile | `dev` |
-| `SPRING_DATASOURCE_URL` | PostgreSQL JDBC URL | `jdbc:postgresql://db:5432/ecommerce` |
-| `SPRING_DATA_MONGODB_URI` | MongoDB Connection URI | `mongodb://mongo:27017/ecommerce` |
-| `SPRING_DATA_REDIS_HOST` | Redis Hostname | `redis` |
-
-## Troubleshooting
+## 🔧 Troubleshooting
 ### Access Denied (403 Forbidden)
-If you encounter a `403 Forbidden` error when accessing the root or Swagger UI, ensure that `SecurityConfig.java` has the required paths in the `permitAll()` list. The current configuration allows:
-- `/`
-- `/api/v1/users/**`
-- `/v3/api-docs/**`
-- `/swagger-ui/**`
-- `/swagger-ui.html`
+Ensure that `SecurityConfig.java` permits the required paths. Currently allowed:
+- `/`, `/api/v1/users/**`, `/v3/api-docs/**`, `/swagger-ui/**`, `/actuator/**`.
 
 ### Database Connection Issues
-Ensure the containers are fully started and healthy:
+If the app fails to connect to PostgreSQL or MongoDB, verify the container states:
 ```bash
 docker compose ps
 ```
-If the app starts before the database is ready, it may fail. The `depends_on` with `service_healthy` condition in `compose.yaml` mitigates this.
-
-## Database Design
-The system utilizes a polyglot persistence strategy, combining PostgreSQL for transactional data and MongoDB for the product catalog.
-
-```mermaid
-erDiagram
-    USER ||--o{ ORDER : places
-    ORDER ||--|{ ORDER_ITEM : contains
-    ORDER_ITEM }|--|| PRODUCT : references
-    
-    subgraph PostgreSQL
-        USER
-        ORDER
-        ORDER_ITEM
-    end
-    
-    subgraph MongoDB
-        PRODUCT
-    end
-```
+Ensure that environment variables in `compose.yaml` match the database credentials.
