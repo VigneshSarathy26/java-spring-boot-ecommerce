@@ -4,12 +4,16 @@ on:
   push:
     branches:
       - unified-cicd-task
-  pull_request:
-    branches:
-      - unified-cicd-task
+
+  workflow_dispatch:
+   inputs:
+    name:
+      description: 'Name of the workflow'
+      required: true
+      default: 'ciworkflow'
 
 env:
-  CI: java-microservice
+  CI: ${{ inputs.name }}
 concurrency:
   group: ci
   cancel-in-progress: false # cancel any in-progress runs of this workflow if a new run is triggered
