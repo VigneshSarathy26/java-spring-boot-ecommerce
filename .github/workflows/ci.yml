@@ -8,6 +8,8 @@ on:
     branches:
       - unified-cicd-task
 
+env:
+  CI: java-microservice
 concurrency:
   group: ci
   cancel-in-progress: false # cancel any in-progress runs of this workflow if a new run is triggered
@@ -17,3 +19,5 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v3
+      - name: print env
+        run:  echo "workflow name is ${{ env.CI}}"
