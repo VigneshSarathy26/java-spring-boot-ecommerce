@@ -20,4 +20,4 @@ jobs:
     steps:
       - uses: actions/checkout@v3
       - name: print env
-        run:  echo "workflow name is ${{ env.CI}}"
+        run:  echo "workflow name is $CI"
