@@ -10,7 +10,7 @@ on:
 
 concurrency:
   group: ci
-  cancel-in-progress: true # Cancel any in-progress runs of the same workflow if a new run is triggered
+  cancel-in-progress: false # cancel any in-progress runs of this workflow if a new run is triggered
   queue: max
 jobs:
   build:
