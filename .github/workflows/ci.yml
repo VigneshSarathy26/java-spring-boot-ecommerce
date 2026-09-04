@@ -1,0 +1,19 @@
+name: ci workflow
+
+on:
+  push:
+    branches:
+      - unified-cicd-task
+  pull_request:
+    branches:
+      - unified-cicd-task
+
+concurrency:
+  group: ci
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
