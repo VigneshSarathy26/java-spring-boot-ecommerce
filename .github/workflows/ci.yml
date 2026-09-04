@@ -11,7 +11,6 @@ on:
 concurrency:
   group: ci
   cancel-in-progress: true
-  queue: max
 
 jobs:
   build:
