@@ -13,7 +13,7 @@ on:
       default: 'ciworkflow'
 
 env:
-  CI: '${{ inputs.name }} | onpush'
+  CI: ${{ inputs.name }}' || 'onpush'
 concurrency:
   group: ci
   cancel-in-progress: false # cancel any in-progress runs of this workflow if a new run is triggered
